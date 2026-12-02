@@ -3,7 +3,7 @@ title: "Websocket"
 description: "Live order books, tickers, trades, prices — and, with an API key, your own orders, fills and positions — on one connection."
 ---
 
-One websocket carries every live update. Public channels need no key.
+You can use one websocket for all channels. Public channels need no key.
 
 ```
 wss://api.updown.fast/trade-api/ws/v1
@@ -63,7 +63,7 @@ A **channel** is what you subscribe to. Each data message it sends carries its o
 | `ticker` | markets / series | `ticker` | Top of book on the Up scale and the last trade price, when they change. |
 | `trade` | markets / series | `trade` | Every public trade (same shape as [`GET /markets/{ticker}/trades`](/api-reference/get-trades)). |
 | `window_lifecycle` | markets / series | `window_lifecycle` | A window's events: `open` with its `price_to_beat`, then `closed`, then `settled` with `result` and `settlement_price`. |
-| `prices` | `symbols` | `price` | Live price of an underlying: the current price at once, then every print. |
+| `prices` | `symbols` | `price` | The latest price when available, then updates at the underlying feed's cadence. |
 
 With an API key you also get three **private channels** for your own account — see [Your account](#your-account-private-channels) below.
 
@@ -75,7 +75,17 @@ With an API key you also get three **private channels** for your own account —
     "msg": { "symbol": "X:BTCUSD", "price": "85587.91", "t_ms": 1791304719509 } }
 ```
 
-Symbols are a stock (`AAPL`), crypto (`X:BTCUSD`) or a pre-IPO company's implied valuation (`P:OPENAI`, `P:ANTH` — the series' `underlying` with a `P:` prefix), upper case, up to 64 per command. `t_ms` is when the price printed at its source; `ts_ms` is when the server sent it. These are the same prices windows open and settle on.
+Symbols are a stock (`AAPL`), crypto (`X:BTCUSD`) or a pre-IPO company's implied valuation (`P:OPENAI`, `P:ANTH` — the series' `underlying` with a `P:` prefix), upper case, up to 64 per command. The envelope's `ts_ms` is the gateway's send timestamp in Unix milliseconds. The meaning and precision of `msg.t_ms` depend on the price source.
+
+#### Equity price timing
+
+For stocks on the Pyth feed, live updates relay the feed's one-second samples (1 Hz per symbol). This is not a tick-by-tick feed: changes between samples may never appear. Other price sources can have different cadences.
+
+For these live samples, `msg.t_ms` is the upstream **message** timestamp, rounded down to a whole second and expressed in Unix milliseconds. It does not identify when an exchange trade occurred or when the sampled price was generated. If the upstream timestamp is missing or invalid, the adapter uses its own clock, also rounded down to a whole second.
+
+Subtracting `msg.t_ms` from your receive time tells you how long ago the reported second began. It does not measure how old the price is or isolate relay latency: rounding can add almost a second, and the result also reflects delivery time and clock offset. With synchronized clocks, subtracting `ts_ms` instead estimates delivery time from the gateway to your client, not time spent before the gateway sent the message.
+
+For example, if an upstream message is stamped `14:30:00.420 UTC` and you receive it at `14:30:00.510 UTC`, `msg.t_ms` represents `14:30:00.000 UTC`. Your subtraction gives 510 ms, even though only 90 ms elapsed between the upstream message timestamp and receipt (assuming synchronized clocks).
 
 ## Your account (private channels)
 
