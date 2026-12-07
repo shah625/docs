@@ -86,4 +86,4 @@ Here the best Up bid is 1¢ and the best Up ask is 1 − 0.95 = 5¢. Each level 
 
 ## Fees
 
-Each series publishes its current schedule in `fee_schedule`. The taker fee per contract is `rate × p × (1 − p)`, where `p` is the fill price in dollars. Your effective rate depends on your volume tier, onboarding period, and season discount; read it from [`GET /portfolio/fee_tier`](/api-reference/get-fee-tier) rather than hard-coding it. Makers pay zero and can earn a share of the taker fee actually paid. See [Fees and maker rebates](/api/fees-and-rebates) for the schedule effective November 22, 2026 at 8:30 PM ET.
+Each series publishes its current schedule in `fee_schedule`. The taker fee per contract is `rate × p × (1 − p)`, where `p` is the fill price in dollars. Your effective rate depends on your volume tier and season discount; read it from [`GET /portfolio/fee_tier`](/api-reference/get-fee-tier) rather than hard-coding it. Makers pay zero and can earn a share of the taker fee actually paid. See [Fees and maker rebates](/api/fees-and-rebates) for the current schedule.

@@ -37,7 +37,7 @@ Here, `p` is the fill price in dollars. Your base rate uses your trailing taker 
 
 | Tier | Trailing taker notional | Base rate | Basis points |
 |---|---|---|---|
-| 1 | Under $10,000 | `0.095` | 950 |
+| 1 | Under $10,000 | `0.0950` | 950 |
 | 2 | $10,000 to under $50,000 | `0.085` | 850 |
 | 3 | $50,000 to under $250,000 | `0.075` | 750 |
 | 4 | $250,000 or more | `0.0695` | 695 |
@@ -48,11 +48,7 @@ The maximum undiscounted fee is **2.375¢ per contract**, at 50¢ in Tier 1. The
 
 ### New accounts
 
-Day 1 is the ET calendar date of your first live fill, whether you were the maker or taker. These are calendar days, not rolling 24-hour periods.
-
-- **Days 1–7:** your base rate is `0.0695` (Tier 4).
-- **Days 8–30:** use the tier for `max(trailing30, first7 × 30/7)`, where `first7` is your taker notional over your first seven ET calendar days and `trailing30` is your taker notional over the 30 completed ET calendar days.
-- **Day 31 onward:** use your trailing 30 completed ET days of taker notional alone.
+New accounts start at **Tier 1**, with a base rate of `0.0950`. You earn lower rates based on your live taker notional over the last 30 completed ET calendar days.
 
 ### Season discounts
 
@@ -60,7 +56,7 @@ Your season discount applies on top of your base rate, up to **25% off**. The ef
 
 ### Read your effective rate
 
-Call authenticated [`GET /trade-api/v1/portfolio/fee_tier`](/api-reference/get-fee-tier) for your `tier`, effective `taker_fee_rate` after the season discount, `trailing_30d_taker_volume`, `next_tier_threshold`, and `onboarding_ends_at`. On the website, use the fee-tier card on your **Portfolio** page.
+Call authenticated [`GET /trade-api/v1/portfolio/fee_tier`](/api-reference/get-fee-tier) for your `tier`, effective `taker_fee_rate` after the season discount, `trailing_30d_taker_volume`, and `next_tier_threshold`. The response also includes `onboarding_ends_at`, which is always `null` and retained for compatibility. On the website, open **Settings → Trading fees**.
 
 Each series also publishes the current schedule in [`fee_schedule`](/api-reference/list-series). Read it and your account's effective rate from the API rather than hard-coding a coefficient. A null `tier` means the flat fallback is in use, rather than the volume-tiered schedule.
 
@@ -79,7 +75,7 @@ Markets in other categories earn no rebate for now. Each fill earns the rate in 
 
 Rebates are a share of the taker fee **actually paid**, after the taker's volume tier and season discount.
 
-**Example.** A taker past onboarding with under $10,000 of trailing taker notional and no season discount buys 100 contracts from your resting order at 50¢ on a crypto market. The taker pays 100 × 0.095 × 0.50 × 0.50 = **$2.375** in fees. You pay nothing and earn 30% of it: **$0.7125**.
+**Example.** A taker with under $10,000 of trailing taker notional and no season discount buys 100 contracts from your resting order at 50¢ on a crypto market. The taker pays 100 × 0.0950 × 0.50 × 0.50 = **$2.375** in fees. You pay nothing and earn 30% of it: **$0.7125**.
 
 ## Which fills earn
 

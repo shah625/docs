@@ -2232,7 +2232,7 @@
                     },
                     "taker": {
                       "type": "string",
-                      "description": "Switch-aware schedule: when enabled, rate * p * (1-p) per contract with 950/850/750/695 bps at $0/$10k/$50k/$250k of 30 completed ET-day taker notional. First 7 ET days: 695 bps; days 8-30 use max(trailing30, first7 * 30/7). Season discount applies on top, capped at 25% and floored to whole bps. Otherwise the legacy 700-bps formula. GET /portfolio/fee_tier gives your effective rate."
+                      "description": "Switch-aware schedule: when enabled, rate * p * (1-p) per contract with 950/850/750/695 bps at $0/$10k/$50k/$250k of 30 completed ET-day taker notional. New accounts start at 950 bps. Season discount applies on top, capped at 25% and floored to whole bps. Otherwise the legacy 700-bps formula. GET /portfolio/fee_tier gives your effective rate."
                     }
                   },
                   "required": [
@@ -2353,7 +2353,7 @@
                   },
                   "taker": {
                     "type": "string",
-                    "description": "Switch-aware schedule: when enabled, rate * p * (1-p) per contract with 950/850/750/695 bps at $0/$10k/$50k/$250k of 30 completed ET-day taker notional. First 7 ET days: 695 bps; days 8-30 use max(trailing30, first7 * 30/7). Season discount applies on top, capped at 25% and floored to whole bps. Otherwise the legacy 700-bps formula. GET /portfolio/fee_tier gives your effective rate."
+                    "description": "Switch-aware schedule: when enabled, rate * p * (1-p) per contract with 950/850/750/695 bps at $0/$10k/$50k/$250k of 30 completed ET-day taker notional. New accounts start at 950 bps. Season discount applies on top, capped at 25% and floored to whole bps. Otherwise the legacy 700-bps formula. GET /portfolio/fee_tier gives your effective rate."
                   }
                 },
                 "required": [
@@ -3726,7 +3726,7 @@
                 "type": "null"
               }
             ],
-            "description": "ISO instant ending the 30 ET-calendar-day onboarding window; day 1 is the first LIVE maker or taker fill's ET date. Null before a first fill."
+            "description": "Always null; retained for backward compatibility."
           }
         },
         "required": [
