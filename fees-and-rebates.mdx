@@ -1,6 +1,6 @@
 ---
 title: "Fees and rebates"
-description: "See how interval trading fees are calculated, how your first 30 days work, and what you earn when another trader fills your resting order."
+description: "See how interval trading fees and volume tiers work, and what you earn when another trader fills your resting order."
 ---
 
 You pay a **taker fee** when your order fills against a waiting order. When another trader fills your resting limit order, you're the **maker**: you pay no fee and can earn a share of the taker fee. If a limit order fills partly right away and partly after resting, each fill is treated separately. There's no fee at settlement.
@@ -9,11 +9,11 @@ You pay a **taker fee** when your order fills against a waiting order. When anot
 
 The fee in dollars is `contracts × effective rate × p × (1 − p)`, where `p` is the fill price in dollars. The fee per contract is highest at 50¢ and falls as the price approaches $0 or $1. For example, 100 contracts at 50¢ with a Tier 1 rate and no discount cost **$2.375 in fees**.
 
-Your base rate depends on your taker volume: the total dollar value of your live taker fills (contracts × fill price) over the last **30 completed calendar days in US Eastern time (ET)**. Today's fills count after the day ends.
+New accounts start at **Tier 1**, with a base rate of `0.0950`. Your tier depends on your taker volume: the total dollar value of your live taker fills (contracts × fill price) over the last **30 completed calendar days in US Eastern time (ET)**. Today's fills count after the day ends.
 
 | Tier | 30-day taker volume | Base rate |
 | --- | --- | --- |
-| Tier 1 | Under $10,000 | `0.095` |
+| Tier 1 | Under $10,000 | `0.0950` |
 | Tier 2 | $10,000 to under $50,000 | `0.085` |
 | Tier 3 | $50,000 to under $250,000 | `0.075` |
 | Tier 4 | $250,000 or more | `0.0695` |
@@ -21,14 +21,6 @@ Your base rate depends on your taker volume: the total dollar value of your live
 Tiers are recalculated after midnight ET. Your order keeps the rate it had at submission, even if your tier changes before it fills. Your season discount reduces the base rate by up to 25%; the result is rounded down to a whole basis point. These rates are coefficients in the fee formula, not percentages of the trade value.
 
 If volume tiers are disabled, the base rate is `0.07` (at most 1.75¢ per contract before discounts). Sign in and open [**Settings → Trading fees**](https://www.updown.fast/settings/fees) to see your effective rate.
-
-### Your first 30 days
-
-Day 1 is the ET calendar date of your first live fill, whether you're the maker or the taker. These are calendar days, not 24-hour periods measured from the fill.
-
-- **Days 1–7:** you start at Tier 4, with a base rate of `0.0695`.
-- **Days 8–30:** your tier uses whichever is higher: your actual taker volume over the last 30 completed ET days, or your taker volume from days 1–7 multiplied by `30 ÷ 7`.
-- **Day 31 onward:** your tier uses only your actual taker volume over the preceding 30 completed ET days.
 
 ## Maker rebates
 
