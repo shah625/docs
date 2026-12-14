@@ -2037,6 +2037,90 @@
           }
         }
       }
+    },
+    "/portfolio/orders/cancel-by-client-id": {
+      "post": {
+        "operationId": "cancelOrderByClientId",
+        "summary": "Cancel order by client ID",
+        "description": "Cancel one order by the `client_order_id` you gave it, without waiting for the exchange's order id. The answer comes after the book has applied the cancel. Never rate limited.",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelByClientIdRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The cancel was applied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CancelByClientIdResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request (code BAD_REQUEST).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No API key, or one that isn't valid (code UNAUTHORIZED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key lacks the permission, or the account can't trade yet (code FORBIDDEN).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ORDER_NOT_FOUND: no queued or placed order with that `client_order_id` on your account and market.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The book could not be read (code EXCHANGE_UNAVAILABLE); retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4417,6 +4501,59 @@
           }
         },
         "additionalProperties": false
+      },
+      "CancelByClientIdRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "market_ticker",
+          "client_order_id"
+        ],
+        "properties": {
+          "market_ticker": {
+            "type": "string",
+            "description": "The window the order was placed on, for example `btc-5m-261213-2000-2005`.",
+            "example": "btc-5m-261213-2000-2005"
+          },
+          "client_order_id": {
+            "type": "string",
+            "description": "The `client_order_id` you sent when you placed the order.",
+            "example": "mm-000123"
+          }
+        }
+      },
+      "CancelByClientIdResponse": {
+        "type": "object",
+        "required": [
+          "order_id",
+          "client_order_id",
+          "canceled"
+        ],
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "description": "The exchange's order id.",
+            "example": "btc-5m/o104681205"
+          },
+          "client_order_id": {
+            "type": "string",
+            "example": "mm-000123"
+          },
+          "canceled": {
+            "type": "boolean",
+            "description": "`true` if this request cancelled the order. `false` if it no longer rested when the cancel ran (it filled, was already cancelled, or the window closed)."
+          },
+          "canceled_count": {
+            "type": "string",
+            "description": "Contracts this request cancelled.",
+            "example": "10.00"
+          },
+          "fill_count": {
+            "type": "string",
+            "description": "Contracts that filled before the cancel.",
+            "example": "0.00"
+          }
+        }
       }
     }
   }

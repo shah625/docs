@@ -95,6 +95,25 @@ curl -X DELETE "https://api.updown.fast/trade-api/v1/portfolio/orders?series_tic
 
 Cancels are **never rate limited**, so you can always pull your orders. Cancel-all covers orders you placed through the API. To have them pulled automatically if your program loses its connection, turn on [cancel on disconnect](/api/websocket#cancel-on-disconnect).
 
+### Cancel by your own `client_order_id`
+
+You don't have to wait for the exchange's `order_id` to cancel. [`POST /portfolio/orders/cancel-by-client-id`](/api-reference/cancel-order-by-client-id) takes the window's `market_ticker` and the `client_order_id` you placed the order with, so you can pull a quote the moment you decide to, even while its create request is still in flight.
+
+```bash
+curl -X POST https://api.updown.fast/trade-api/v1/portfolio/orders/cancel-by-client-id \
+  -H "Authorization: Bearer $UPDOWN_API_KEY" -H "Content-Type: application/json" \
+  -d '{ "market_ticker": "sol-15m-261006-1945-2000", "client_order_id": "ladder-1-up-44" }'
+```
+
+```json
+{ "order_id": "sol-15m/o5870619", "client_order_id": "ladder-1-up-44", "canceled": true, "canceled_count": "10.00", "fill_count": "0.00" }
+```
+
+- The answer comes **after the book has applied the cancel**, so `canceled_count` and `fill_count` are final.
+- `canceled: false` means the order no longer rested when the cancel ran: it filled, was already cancelled, or the window closed. Sending it again is safe; it never cancels anything else.
+- `404 ORDER_NOT_FOUND` means we haven't seen an order with that id on your account and market. If you sent the cancel right after the create, the order may not have reached us yet: retry briefly. An order from a window that closed a while ago can also answer 404.
+- It works on every market, and cancelling by `order_id` still works as before.
+
 ## Many at once (batch)
 
 A quoter posts a ladder of levels, not one order. [`POST /portfolio/orders/batch`](/api-reference/create-orders) places up to **20** orders in one call and [`DELETE /portfolio/orders/batch`](/api-reference/cancel-orders) cancels up to **100** by id. Items run in the order you send them, and **each answers for itself**: an `order`, or an `error` with the same codes as the single-order routes. One refused item never fails the rest, so always read every result.
