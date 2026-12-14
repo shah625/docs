@@ -121,6 +121,7 @@
               "api-reference/get-order",
               "api-reference/list-orders",
               "api-reference/cancel-order",
+              "api-reference/cancel-order-by-client-id",
               "api-reference/cancel-all-orders",
               "api-reference/cancel-orders",
               "api-reference/get-positions",
